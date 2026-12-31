@@ -8,9 +8,9 @@ app_file: "Dockerfile"
 pinned: false
 ---
 
-# ChatMind - Trading Journal & Analysis Platform
+# ChatMind
 
-A comprehensive trading journal and analysis platform with AI-powered insights, social features, and broker integration.
+A trading journal that analyses past trades and gives AI coaching on them. It is not financial advice.
 
 ## Features
 
@@ -21,86 +21,45 @@ A comprehensive trading journal and analysis platform with AI-powered insights, 
 - **Gamification**: Earn badges, compete on leaderboards, and track achievements
 - **Mentor Marketplace**: Connect with trading mentors and book sessions
 
-## Tech Stack
+## Architecture
 
-- **Frontend**: React + TypeScript + Vite
-- **Backend**: Node.js + Express + TypeScript
-- **Database**: PostgreSQL with Drizzle ORM
-- **Authentication**: JWT-based auth
-- **UI**: Tailwind CSS + shadcn/ui components
-- **Charts**: Chart.js for financial visualization
+```mermaid
+flowchart LR
+  CSV[CSV or broker import] --> API[Express API] --> DB[(PostgreSQL)]
+  UI[React client] --> API
+  API --> Stats[Statistical insights]
+  API --> Router[Model client] --> LLM[Hosted or local models]
+```
 
-## Local Development
+## Design decisions
 
-1. Install dependencies:
+| Decision | Why |
+|---|---|
+| One client interface over several model providers | Providers can be swapped without changing features |
+| Trade statistics computed in code | Numbers do not depend on a model |
+| Separate coach personas and prompt templates | Tone can change without touching analysis |
+
+## Current limits
+
+- AI responses are not schema-validated or checked against the trade data, so the model can state figures that are wrong.
+- Insight confidence scores are fixed rules, not calibrated probabilities.
+- There is no evaluation set yet.
+
+## Roadmap
+
+Finishing ChatMind is on my current list.
+
+1. Expand automated test coverage.
+2. Require structured answers that cite trade IDs, and reject numbers that do not match the database.
+3. Build a question set with known answers and report accuracy and refusal rate.
+4. Add screenshots.
+
+## Quick start
+
 ```bash
-npm install
+npm ci
+export DATABASE_URL=... SESSION_SECRET=... JWT_SECRET=...
+npm run db:push && npm run dev
 ```
 
-2. Set up environment variables:
-```bash
-cp .env.example .env
-```
-
-3. Run database migrations:
-```bash
-npx drizzle-kit generate
-npx drizzle-kit push
-```
-
-4. Start the development server:
-```bash
-npm run dev
-```
-
-The application will be available at:
-- Frontend: http://localhost:5173
-- Backend: http://localhost:5000
-
-## Deployment
-
-This application is deployed on Hugging Face Spaces using Docker.
-
-### Environment Variables
-
-The following environment variables are required:
-
-```env
-DATABASE_URL=your_postgresql_connection_string
-JWT_SECRET=your_jwt_secret_key
-OPENAI_API_KEY=your_openai_api_key
-```
-
-## API Endpoints
-
-### Authentication
-- `POST /api/auth/register` - Register new user
-- `POST /api/auth/login` - Login user
-- `GET /api/auth/me` - Get current user
-
-### Trades
-- `GET /api/trades` - Get user's trades
-- `POST /api/trades` - Create new trade
-- `PUT /api/trades/:id` - Update trade
-- `DELETE /api/trades/:id` - Delete trade
-
-### AI Analysis
-- `GET /api/ai-analysis/reports` - Get analysis reports
-- `POST /api/ai-analysis/generate` - Generate new analysis
-
-### Social Features
-- `GET /api/social/posts` - Get social posts
-- `POST /api/social/posts` - Create new post
-- `GET /api/social/stories` - Get trade stories
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
-
-## License
-
-This project is licensed under the MIT License.
+**Stack:** React, TypeScript, Vite, Express, PostgreSQL, Drizzle, Tailwind
