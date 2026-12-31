@@ -13,6 +13,7 @@ import {
   mentorReviews 
 } from "@shared/schema";
 import { eq, and, desc, sql, count, gte, lte } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 
 const router = Router();
 

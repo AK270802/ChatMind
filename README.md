@@ -10,6 +10,8 @@ pinned: false
 
 # ChatMind
 
+[![CI](https://github.com/AK270802/ChatMind/actions/workflows/ci.yml/badge.svg)](https://github.com/AK270802/ChatMind/actions/workflows/ci.yml)
+
 A trading journal that analyses past trades and gives AI coaching on them. It is not financial advice.
 
 ## Features
@@ -61,5 +63,9 @@ npm ci
 export DATABASE_URL=... SESSION_SECRET=... JWT_SECRET=...
 npm run db:push && npm run dev
 ```
+
+## Tests
+
+`npm test` runs the CSV import unit tests. CI runs them and the production build.
 
 **Stack:** React, TypeScript, Vite, Express, PostgreSQL, Drizzle, Tailwind
